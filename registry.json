@@ -1,5 +1,102 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-22T05:12:00.000Z",
-  "plugins": []
+  "updatedAt": "2026-12-20T09:43:10.874Z",
+  "plugins": [
+    {
+      "id": "org.researchos.asset-repo",
+      "name": "项目资源库",
+      "author": "hk9992221",
+      "description": "多目录变更追踪、版本快照、选择性提交与科研进展汇总。",
+      "tags": [
+        "productivity",
+        "experiments",
+        "weekly",
+        "资源库",
+        "版本快照"
+      ],
+      "repo": "hk9992221/researchos-plugin-registrmain",
+      "latestVersion": "0.2.1",
+      "minApiVersion": 1,
+      "downloadUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.asset-repo-0.2.1.zip",
+      "sha256": "c657be9aa1f59b497038ed144974871317c71d4bf1232fc90001043c2d983d35",
+      "permissions": [
+        "projects.read",
+        "notes.read",
+        "notes.write",
+        "weekly.read",
+        "files.watch",
+        "files.blobs",
+        "ai.use",
+        "ui.prompt",
+        "notifications",
+        "clipboard"
+      ],
+      "networkDomains": [],
+      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/plugins/asset-repo/README.md",
+      "verified": false,
+      "updatedAt": "2026-12-20T09:43:10.874Z"
+    },
+    {
+      "id": "org.researchos.reader-plus",
+      "name": "论文阅读器增强",
+      "author": "hk9992221",
+      "description": "在 PDF、原文、中文和对照阅读中整理摘录、书签与高亮，制作卡片、复习并生成笔记。AI 辅助需先确认。",
+      "tags": [
+        "literature",
+        "notes",
+        "pdf",
+        "精读",
+        "卡片"
+      ],
+      "repo": "hk9992221/researchos-plugin-registrmain",
+      "latestVersion": "1.0.1",
+      "minApiVersion": 1,
+      "downloadUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.reader-plus-1.0.1.zip",
+      "sha256": "daeaaf4641820521cc1f1f65c4ea06edf2e9b57ebe96e9d1804aaa9691d40fa9",
+      "permissions": [
+        "literature.read",
+        "literature.write",
+        "notes.write",
+        "relations.write",
+        "ai.use",
+        "ui.prompt",
+        "clipboard"
+      ],
+      "networkDomains": [],
+      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/plugins/reader-plus/README.md",
+      "verified": false,
+      "updatedAt": "2026-12-20T09:43:10.874Z"
+    },
+    {
+      "id": "org.researchos.research-graph",
+      "name": "知识图谱与研究分析",
+      "author": "hk9992221",
+      "description": "连接项目文献、笔记、想法与实验，追溯支持与反对证据，探索关联路径、研究空白与主题分布。",
+      "tags": [
+        "notes",
+        "literature",
+        "experiments",
+        "知识图谱",
+        "证据"
+      ],
+      "repo": "hk9992221/researchos-plugin-registrmain",
+      "latestVersion": "1.1.0",
+      "minApiVersion": 1,
+      "downloadUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.research-graph-1.1.0.zip",
+      "sha256": "393c39b90297e65da02e7fa458284e7705810b4e25f56e34e039967a11299946",
+      "permissions": [
+        "literature.read",
+        "notes.read",
+        "ideas.read",
+        "experiments.read",
+        "relations.read",
+        "notes.write",
+        "clipboard"
+      ],
+      "networkDomains": [],
+      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/plugins/research-graph/README.md",
+      "verified": false,
+      "updatedAt": "2026-12-20T09:43:10.874Z"
+    }
+  ]
 }
