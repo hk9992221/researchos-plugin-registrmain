@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T09:51:37.602Z",
+  "updatedAt": "2026-12-20T11:18:18.000Z",
   "plugins": [
     {
       "id": "org.researchos.asset-repo",
@@ -15,10 +15,10 @@
         "版本快照"
       ],
       "repo": "hk9992221/researchos-plugin-registrmain",
-      "latestVersion": "1.0.0",
+      "latestVersion": "1.0.1",
       "minApiVersion": 1,
-      "downloadUrl": "https://github.com/hk9992221/researchos-plugin-registrmain/releases/download/v1.0.0/org.researchos.asset-repo-1.0.0.zip",
-      "sha256": "37f29f2921d914f270822384d25bb5a3db226d6fb6732cb23a0488d95a99d43e",
+      "downloadUrl": "https://github.com/hk9992221/researchos-plugin-registrmain/releases/download/v1.0.1/org.researchos.asset-repo-1.0.1.zip",
+      "sha256": "6e9c31c8376dd38d3b8c1c44852dd88aaea1eef56ee260497f8dcd1e5db2fd4c",
       "permissions": [
         "projects.read",
         "notes.read",
@@ -32,9 +32,9 @@
         "clipboard"
       ],
       "networkDomains": [],
-      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/v1.0.0/plugins/asset-repo/README.md",
+      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/v1.0.1/plugins/asset-repo/README.md",
       "verified": false,
-      "updatedAt": "2026-12-20T09:51:37.602Z"
+      "updatedAt": "2026-12-20T11:18:18.000Z"
     },
     {
       "id": "org.researchos.reader-plus",
