@@ -1,0 +1,37 @@
+{
+  "id": "org.researchos.research-graph",
+  "name": "知识图谱与研究分析",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "description": "连接项目文献、笔记、想法与实验，追溯支持与反对证据，探索关联路径、研究空白与主题分布。",
+  "main": "main.js",
+  "activationEvents": ["onPanel:research-graph.panel"],
+  "renderer": "renderer.js",
+  "permissions": [
+    "literature.read",
+    "notes.read",
+    "ideas.read",
+    "experiments.read",
+    "relations.read",
+    "notes.write",
+    "clipboard"
+  ],
+  "contributes": {
+    "sidebar": [
+      {
+        "id": "research-graph.panel",
+        "title": "知识图谱",
+        "icon": "network",
+        "entry": "renderer",
+        "scope": "project",
+        "permissions": [
+          "relations.read",
+          "literature.read",
+          "notes.read",
+          "ideas.read",
+          "experiments.read"
+        ]
+      }
+    ]
+  }
+}

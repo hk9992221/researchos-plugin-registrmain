@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Validates `registry.json` against the ResearchOS Plugin Market schema (SPEC-14).
+ * Validates `registry.json` against the ResearchOS Plugin Market schema.
  *
  * Usage:
  *   node scripts/validate-registry.mjs
@@ -28,9 +28,15 @@ const ALLOWED_PERMISSIONS = new Set([
   'weekly.write',
   'search.read',
   'files.read',
+  'files.watch',
+  'files.blobs',
   'network',
   'clipboard',
-  'notifications'
+  'notifications',
+  'ai.use',
+  'ui.prompt',
+  'relations.read',
+  'relations.write'
 ])
 
 const PLUGIN_ID_RE = /^[a-z0-9]+([._-][a-z0-9]+)*$/

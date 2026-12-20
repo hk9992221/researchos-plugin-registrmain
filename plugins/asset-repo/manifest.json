@@ -1,0 +1,37 @@
+{
+  "id": "org.researchos.asset-repo",
+  "name": "项目资源库",
+  "version": "0.2.1",
+  "apiVersion": 1,
+  "description": "多目录变更追踪、版本快照、选择性提交与科研进展汇总。",
+  "main": "main.js",
+  "activationEvents": ["onWorkspaceOpen", "onPanel:asset-repo.panel", "onCommand"],
+  "renderer": "renderer.js",
+  "permissions": [
+    "projects.read",
+    "notes.read",
+    "notes.write",
+    "weekly.read",
+    "files.watch",
+    "files.blobs",
+    "ai.use",
+    "ui.prompt",
+    "notifications",
+    "clipboard"
+  ],
+  "contributes": {
+    "sidebar": [
+      {
+        "id": "asset-repo.panel",
+        "title": "资源库",
+        "icon": "folder-git",
+        "entry": "renderer",
+        "scope": "project"
+      }
+    ],
+    "commands": [
+      { "id": "asset-repo.scan-now", "title": "资源库：立即扫描变更" },
+      { "id": "asset-repo.export-weekly", "title": "资源库：导出本周变更周报" }
+    ]
+  }
+}
