@@ -1,7 +1,7 @@
 {
   "id": "org.researchos.asset-repo",
   "name": "项目资源库",
-  "version": "0.2.1",
+  "version": "1.0.0",
   "apiVersion": 1,
   "description": "多目录变更追踪、版本快照、选择性提交与科研进展汇总。",
   "main": "main.js",

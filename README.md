@@ -1,36 +1,34 @@
 # ResearchOS 插件市场
 
-在 [ResearchOS](https://github.com/hk9992221/ResearchOS) 的「插件 → 发现」中浏览插件，点击详情查看说明和权限，选择安装。也可以下载下表中的 ZIP，在插件页选择「安装 zip」，无需解压。
+在 [ResearchOS](https://github.com/hk9992221/ResearchOS) 中打开「插件 → 发现」，点击插件查看使用说明和权限，选择「安装」。安装后可以在「已安装 → 详情」离线阅读说明。脚本插件需要本机 Node.js。
 
-| 插件与使用说明 | 版本 | 功能 | 下载 |
-| --- | --- | --- | --- |
-| [项目资源库](plugins/asset-repo/README.md) | 0.2.1 | 多目录变更追踪、版本快照、选择性提交与科研进展汇总。 | [ZIP](https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.asset-repo-0.2.1.zip) |
-| [论文阅读器增强](plugins/reader-plus/README.md) | 1.0.1 | 在 PDF、原文、中文和对照阅读中整理摘录、书签与高亮，制作卡片、复习并生成笔记。AI 辅助需先确认。 | [ZIP](https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.reader-plus-1.0.1.zip) |
-| [知识图谱与研究分析](plugins/research-graph/README.md) | 1.1.0 | 连接项目文献、笔记、想法与实验，追溯支持与反对证据，探索关联路径、研究空白与主题分布。 | [ZIP](https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/ad1020f1c28c663f62b75325cd9514828a624e52/packages/org.researchos.research-graph-1.1.0.zip) |
+| 插件 | 版本 | 功能 |
+| --- | --- | --- |
+| [项目资源库](plugins/asset-repo/) | 1.0.0 | 追踪多个目录的文件变化，保存版本快照，按日期汇总实验进展。 |
+| [论文阅读器增强](plugins/reader-plus/) | 1.0.0 | 在 PDF 和双语阅读中保存摘录、复习卡片并生成笔记。 |
+| [知识图谱与研究分析](plugins/research-graph/) | 1.0.0 | 沿文献、笔记和实验的关联追溯证据，查看支持与反对意见。 |
 
-### ResearchOS 2.0.0
+## ResearchOS 2.0.0
 
-如果插件列表为空，请打开「插件 → 源设置」，将下方的「源地址」设为以下地址。保存后点击「刷新」，再打开「发现」。
+如果「发现」页为空，请打开「插件 → 源设置」，将下方的「源地址」设为以下地址，保存后点击「刷新」。如需保留自定义源，也可以单独添加这个源。
 
 ```text
 https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/main/registry.json
 ```
 
-如需保留自定义源，可用「添加源」单独添加以上地址。三个插件均需要本机 Node.js。安装包包含 README，可在「已安装 → 详情」离线阅读。
+已安装更高版本号的本地开发版时，客户端不会自动降级。已有插件可继续使用。切换前请先备份插件数据。
 
 ## Install in ResearchOS
 
-Open **Plugins → Discover** to review permissions and install a plugin. On ResearchOS 2.0.0, set the registry URL to the address above in the plugin source settings, save, and refresh. Alternatively, download an individual ZIP and install it from the Plugins page. Script plugins require Node.js.
+Open **Plugins → Discover** to review permissions and install a plugin. If the catalog is empty in ResearchOS 2.0.0, set the registry URL to the address above, save, and refresh. Script plugins require Node.js.
 
 ## Maintain the catalog
 
-The three plugins above live under [plugins/](plugins/). Build their ZIP files with PowerShell 7 from the repository root.
+The [plugin sources](plugins/) and [registry](registry.json) live in Git. Installable packages and their SHA-256 checksums are built from tagged source by [GitHub Actions](.github/workflows/publish.yml) and stored in [Releases](https://github.com/hk9992221/researchos-plugin-registrmain/releases).
 
-```powershell
-./scripts/package-plugins.ps1
-```
-
-For an update, bump the manifest version, rebuild the ZIP, and commit the source and package first. Pin the download and README URLs in [registry.json](registry.json) to that commit, copy the new SHA-256 and permissions, then run the validator. Keep older versioned files intact.
+1. Update the three manifests to the same version and check the source changes. Run `python3 scripts/package-plugins.py v1.0.0` with the intended tag to check the packages locally. Output under `dist/` is ignored.
+2. Push a new version tag for the reviewed commit. The workflow rejects inconsistent versions and never overwrites a release.
+3. After the workflow succeeds, update the catalog with the release URLs, the SHA-256 values, permissions, and README links for that tag. Run `node scripts/validate-registry.mjs --verify-downloads` before pushing the catalog.
 
 ## Submitting or Updating a Plugin
 

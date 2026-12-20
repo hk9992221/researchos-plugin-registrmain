@@ -1,7 +1,7 @@
 {
   "id": "org.researchos.reader-plus",
   "name": "论文阅读器增强",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "apiVersion": 1,
   "description": "在 PDF、原文、中文和对照阅读中整理摘录、书签与高亮，制作卡片、复习并生成笔记。AI 辅助需先确认。",
   "main": "main.js",

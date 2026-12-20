@@ -1,0 +1,29 @@
+name: Publish ResearchOS plugins
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check plugin versions and build from tagged source
+        run: |
+          python3 scripts/package-plugins.py "$GITHUB_REF_NAME"
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+      - name: Publish packages and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "ResearchOS Plugins $GITHUB_REF_NAME" \
+            --notes "项目资源库 · 论文阅读器增强 · 知识图谱与研究分析。请从 ResearchOS 的插件市场安装。" \
+            dist/*.zip dist/SHA256SUMS.txt
