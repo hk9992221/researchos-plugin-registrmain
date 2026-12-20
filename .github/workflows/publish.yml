@@ -25,5 +25,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "ResearchOS Plugins $GITHUB_REF_NAME" \
-            --notes "项目资源库 · 论文阅读器增强 · 知识图谱与研究分析。请从 ResearchOS 的插件市场安装。" \
-            dist/*.zip dist/SHA256SUMS.txt
+            --notes "请在 ResearchOS 插件市场安装或更新。发布清单和校验值见 SHA256SUMS.txt。" \
+            dist/*-"${GITHUB_REF_NAME#v}".zip dist/SHA256SUMS.txt

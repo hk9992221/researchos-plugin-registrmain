@@ -1,4 +1,4 @@
-"""Build one reproducible package per ResearchOS plugin for a shared version tag."""
+"""Build reproducible packages for the ResearchOS plugins matching a release tag."""
 import argparse
 import hashlib
 import json
@@ -24,8 +24,10 @@ def build(tag, output):
         folder = ROOT / name
         manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         plugin_id = f"org.researchos.{name}"
-        if manifest["id"] != plugin_id or manifest["version"] != tag[1:]:
-            raise ValueError(f"{name} does not match {tag}")
+        if manifest["id"] != plugin_id:
+            raise ValueError(f"Unexpected plugin ID in {name}")
+        if manifest["version"] != tag[1:]:
+            continue
         if manifest["main"] != "main.js" or manifest["renderer"] != "renderer.js":
             raise ValueError(f"Unexpected entry points in {name}")
         target = output / f"{plugin_id}-{tag[1:]}.zip"
@@ -40,6 +42,8 @@ def build(tag, output):
                 archive.writestr(entry, path.read_bytes())
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
         checksums.append(f"{digest}  {target.name}")
+    if not checksums:
+        raise ValueError(f"No plugin matches {tag}")
     (output / "SHA256SUMS.txt").write_bytes(("\n".join(checksums) + "\n").encode("ascii"))
 
 

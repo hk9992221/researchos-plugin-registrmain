@@ -26,8 +26,8 @@ Open **Plugins → Discover** to review permissions and install a plugin. If the
 
 The [plugin sources](plugins/) and [registry](registry.json) live in Git. Installable packages and their SHA-256 checksums are built from tagged source by [GitHub Actions](.github/workflows/publish.yml) and stored in [Releases](https://github.com/hk9992221/researchos-plugin-registrmain/releases).
 
-1. Update the three manifests to the same version and check the source changes. Run `python3 scripts/package-plugins.py v1.0.0` with the intended tag to check the packages locally. Output under `dist/` is ignored.
-2. Push a new version tag for the reviewed commit. The workflow rejects inconsistent versions and never overwrites a release.
+1. Update the manifest of each plugin in the release. Run `python3 scripts/package-plugins.py v1.0.1` with the intended tag and check the package list in `dist/SHA256SUMS.txt`. Only plugins whose versions match the tag are packaged.
+2. Push a new version tag for the reviewed commit. The workflow stops if no manifest matches the tag and never overwrites a release.
 3. After the workflow succeeds, update the catalog with the release URLs, the SHA-256 values, permissions, and README links for that tag. Run `node scripts/validate-registry.mjs --verify-downloads` before pushing the catalog.
 
 ## Submitting or Updating a Plugin

@@ -473,7 +473,7 @@ function icon(name, cls) {
     class: 'ar-icon' + (cls ? ' ' + cls : ''),
     'aria-hidden': 'true',
     html:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
       'stroke-linecap="round" stroke-linejoin="round">' +
       ICONS[name] +
       '</svg>'
@@ -1393,13 +1393,14 @@ function render() {
     }
   }
   root.scrollTop = scroll;
-  autoResize();
+  if (!window.ResizeObserver) autoResize(root);
 }
 let lastHeight = 0;
-function autoResize() {
+function autoResize(root) {
   requestAnimationFrame(() => {
-    const height = Math.max(320, document.documentElement.scrollHeight);
-    if (Math.abs(height - lastHeight) > 12) {
+    // Document height includes the previous iframe height, even when content shrinks.
+    const height = Math.max(320, Math.ceil(root.getBoundingClientRect().height));
+    if (height !== lastHeight) {
       lastHeight = height;
       try {
         bridge.resize(window.innerWidth || 480, Math.min(9800, height + 8));
@@ -1425,7 +1426,8 @@ bridge.onEvent((event) => {
 (async function bootstrap() {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = '/assets/styles.css';
+  // The host serves this frame from __host__/ inside the plugin directory.
+  link.href = '../assets/styles.css';
   document.head.appendChild(link);
   for (let attempt = 0; attempt < 20; attempt++) {
     try {
@@ -1443,6 +1445,8 @@ bridge.onEvent((event) => {
     }
   }
   render();
+  const root = document.getElementById('plugin-root');
+  if (root && window.ResizeObserver) new ResizeObserver(() => autoResize(root)).observe(root);
   document.addEventListener('visibilitychange', passiveRefresh);
   setInterval(passiveRefresh, 15000);
 })();
