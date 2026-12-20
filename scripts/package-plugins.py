@@ -12,6 +12,10 @@ EXTRA = {
     "asset-repo": ("assets/styles.css", "skills/asset-repo-weekly.md"),
     "reader-plus": ("style.css",),
     "research-graph": ("style.css", "canvas.js", "graph.js"),
+    "research-radar": (
+        "style.css", "profile.mjs", "guide.mjs", "openalex.mjs", "channels.mjs",
+        "crossref.mjs", "citations.mjs", "feeds.mjs", "pool.mjs", "rank.js",
+    ),
 }
 
 
