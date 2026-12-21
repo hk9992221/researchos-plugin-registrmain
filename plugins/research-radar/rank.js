@@ -271,7 +271,82 @@
     }
   }
 
-  const api = { rank, rerank, compile, clean }
+  // Explain only simple positive AND groups. Never reinterpret a negative
+  // clause or a nested expression to fill the reading list.
+  function positiveGroups(query) {
+    if (/\bNOT\b/i.test(query)) return null
+    const groups = query.trim().split(/\s+AND\s+/)
+    if (groups.length < 3) return null
+    const result = []
+    for (const part of groups) {
+      const wrapped = part.startsWith('(') && part.endsWith(')')
+      const options = wrapped ? part.slice(1, -1).trim().split(/\s+OR\s+/) : [part]
+      if (options.some(term => !/^(?:"[^"()]+"|[^"()\s]+)$/.test(term))) return null
+      const terms = unique(options.map(clean))
+      if (terms.some(t => !t || /^(?:and|or|not)$/.test(t))) return null
+      result.push(terms)
+    }
+    return result
+  }
+
+  function related(topic, papers) {
+    const groups = topic.queries.map(positiveGroups).filter(Boolean)
+    if (!groups.length) return []
+    const question = keywords(topic.name + ' ' + topic.question)
+    // Repeated concepts distinguish the subject from broadly used methods.
+    const frequency = new Map()
+    for (const query of groups) {
+      for (const term of new Set(query.flat())) frequency.set(term, (frequency.get(term) || 0) + 1)
+    }
+    const splitTerms = new Map()
+    for (const term of frequency.keys()) {
+      const words = term.split(' ')
+      if (words.length > 1 && words.every(word => word.length > 1 && !stop.test(word)))
+        splitTerms.set(term, words)
+    }
+    const ranked = []
+    for (const paper of papers) {
+      const title = clean(paper.title)
+      const body = title + '  ' + clean(paper.abstract)
+      const splitHit = term => splitTerms.get(term)?.every(word => contains(title, word))
+      let best, signals = 0
+      for (const options of groups) {
+        const hits = options.map(terms =>
+          terms.find(t => contains(title, t)) || terms.find(t => contains(body, t)) || terms.find(splitHit))
+        const missing = options.filter((_, i) => !hits[i])
+        if (missing.length > 1) continue
+        const terms = distinct(hits.filter(Boolean))
+        const subjects = terms.filter(term => !generic.test(term))
+        const titleCount = matched(title, subjects).length
+        const split = subjects.filter(term => !contains(body, term))
+        if (subjects.length < 2 || !(titleCount || split.length)) continue
+        if (!missing.length && !split.length) continue
+        signals++
+        const core = subjects.reduce((sum, term) => sum + Math.min(3, frequency.get(term) - 1), 0)
+        const score = titleCount * 4 + split.length * 2 + subjects.length + core
+        if (!best || score > best.score) best = { score, terms, missing: missing[0] }
+      }
+      if (!best) continue
+      const { terms, missing } = best
+      const present = terms.filter(term => contains(body, term))
+      const split = terms.filter(term => !contains(body, term))
+      const { evidence } = assess(paper.abstract, present, [], [], { words: [] })
+      const reasons = []
+      if (present.length) reasons.push('命中「' + present.join('」「') + '」')
+      if (split.length) reasons.push('题名分词命中「' + split.map(t => splitTerms.get(t).join(' + ')).join('」「') + '」')
+      if (missing) reasons.push('题名和摘要未匹配「' + missing.join('」或「') + '」')
+      const use = missing ? '先核对正文是否讨论了这一组未匹配的概念。' : '请核对题名中的分散词语是否表达同一概念。'
+      const score = best.score + Math.min(3, signals - 1) + Math.min(2, matched(body, question).length)
+      ranked.push({ score, item: { paper, related: true, reason: reasons.join('，'), use, evidence } })
+    }
+    ranked.sort((a, b) => b.score - a.score ||
+      Number(!!b.item.evidence) - Number(!!a.item.evidence) ||
+      (b.item.paper.published || '').localeCompare(a.item.paper.published || '') ||
+      a.item.paper.id.localeCompare(b.item.paper.id))
+    return ranked.map(r => r.item)
+  }
+
+  const api = { rank, related, rerank, compile, clean }
   if (typeof module !== 'undefined') module.exports = api
   globalThis.RadarRank = api
 })()

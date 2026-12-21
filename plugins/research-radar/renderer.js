@@ -1,6 +1,6 @@
 import { emptyTopic, validate, localDay, backtest, shift } from './openalex.mjs'
 import { suggest } from './guide.mjs'
-import { repository, newPool, runScan, needsScan, partial } from './pool.mjs'
+import { repository, newPool, runScan, needsScan, partial, refillEmpty } from './pool.mjs'
 import { parseSeeds } from './citations.mjs'
 import { validateFeeds } from './feeds.mjs'
 import { activeHit, channelNames, moreJobs } from './channels.mjs'
@@ -303,23 +303,28 @@ function status() {
   const s = pool.last
   if (!s) return null
   const prefix = s.day === today() ? '今天' : s.day
-  const text = [prefix + ' ' + time(s.time), s.days + ' 天', s.requests + ' 次请求',
-    '新增 ' + s.added + ' 篇', '候选池 ' + pool.rows.length + ' 篇'].join(' · ')
+  const period = s.more ? '续查第 ' + s.depth + ' 页' : s.days + ' 天'
+  const text = [prefix + ' ' + time(s.time), period, s.requests + ' 次请求',
+    '新增 ' + s.added + ' 篇', '累计候选 ' + pool.rows.length + ' 篇'].join(' · ')
   const label = f => channelName(f.channel) + ' · ' + (f.channel === 'seeds' ? channelName(f.query) : f.query)
   const problems = [...s.failures.map(f => label(f) + ' · 第 ' + f.page + ' 页 · ' + f.message),
     ...(s.capped || s.truncated.map(query => ({ query }))).map(f => label(f) +
-      (f.channel === 'feeds' ? ' · 仅处理当前订阅页，最多 500 条' : ' · 达到页数上限'))]
+      (f.channel === 'feeds' ? ' · 仅处理当前订阅页，最多 500 条' : s.depth ? ' · 已查至第 ' + s.depth + ' 页，仍有后续结果' : ' · 仍有后续结果'))]
   const missing = s.missingSeeds || []
-  return box('status' + (partial(s) ? ' warning' : ''),
+  const summary = []
+  if (s.failures.length) summary.push(s.failures.length + ' 项请求失败')
+  if (s.truncated.length) summary.push(s.truncated.length + ' 项还有后续结果')
+  return box('status' + (s.failures.length ? ' warning' : ''),
     span('', text),
     s.reports?.length > 0 && detail('本次来源 · ' + s.count + ' 条命中（含重复）',
-      s.reports.map(r => el('p', {}, channelName(r.channel) + ' · ' + r.requests + ' 次请求 · ' + r.count +
-        ' 条命中' + (r.failures ? ' · ' + r.failures + ' 项失败' : '') +
-        (r.capped ? ' · ' + r.capped + ' 项截断' : '') + (r.approximate ? ' · 按登记时间补查，已本地核对' : '')))),
+      s.reports.map(r => el('p', {}, channelName(r.channel) + ' · ' + r.requests + ' 次请求' +
+        (r.received != null ? ' · 返回 ' + r.received + ' 条 · 有效记录中 ' + r.noAbstract + ' 条缺摘要' : '') +
+        ' · ' + (r.approximate ? '本地核对后' : '') + '命中 ' + r.count + ' 条' +
+        (r.failures ? ' · ' + r.failures + ' 项失败' : '')))),
     missing.length > 0 && detail(missing.length + ' 篇代表作未在 OpenAlex 查到', missing.map(d => el('p', {}, d))),
     s.day === today() && moreJobs(pool.topic, s).length > 0 &&
-      button('截断项续查第 ' + (s.depth + 1) + ' 页', () => start('more'), '', { id: 'more' }),
-    partial(s) && detail('扫描不完整 · ' + s.failures.length + ' 项失败 · ' + s.truncated.length + ' 项截断',
+      button('续查第 ' + (s.depth + 1) + ' 页', () => start('more'), '', { id: 'more' }),
+    partial(s) && detail(summary.join(' · '),
       s.truncated.length > 0 && el('p', {}, '题名、全文索引和 Crossref 当天可续查至第 10 页。订阅仅检查当前页。'),
       problems.map(p => el('p', {}, p))),
     !partial(s) && s.added === 0 && span('', '本次未发现新论文'))
@@ -400,6 +405,7 @@ function article(item, n) {
   const { paper, hit } = row
   return el('article', { class: hit.read ? 'read' : '' },
     box('meta', span('order', '0' + (n + 1)), span('kind', item.kind),
+      item.related && span('kind', '相关补选'),
       span('', '发表 ' + (paper.published || '未知')),
       span('', '发现 ' + localDay(hit.firstHit, pool.topic.timezone))),
     el('h3', {}, paper.title),
@@ -490,7 +496,7 @@ function library() {
   const matchOnly = el('label', { class: 'check' }, el('input', {
     id: 'matched', type: 'checkbox', checked: filters.matched, disabled: busy,
     onchange: event => { filters.matched = event.target.checked; filters.page = 1; render() }
-  }), '只看规则命中')
+  }), '只看严格命中')
   return box('library', tools, box('section', box('choices', amount, matchOnly), pager), list)
 }
 
@@ -527,7 +533,9 @@ function reading() {
     box('section', el('h2', {}, heading), digest.items.length > 0 &&
       span('source-type', digest.ai ? 'AI 辅助选读' : digest.fallback ? 'AI 未返回可核实的结果，已用规则选读' : '规则选读')),
     digest.items.map(article),
-    !digest.items.length && box('empty', partial(last) || !last ? '现有结果中暂无合适推荐。' : '扫描完成，暂无合适推荐。'),
+    !digest.items.length && box('empty', pool.rows.length
+      ? '本次没有足够相关的未读论文。可在「全部候选」查看，或减少检索式中必须同时出现的条件。'
+      : '还没有候选论文，请检查来源或调整检索式。'),
     weekly())
 }
 
@@ -576,6 +584,10 @@ async function init() {
     pool = await store.load()
     editing = !pool
     if (!pool) pool = newPool({ ...emptyTopic(), broad: true })
+    else if (refillEmpty(pool, today())) {
+      try { await store.save(pool) }
+      catch { error = '已从本地候选生成选读，但保存失败。请检查存储空间。' }
+    }
     started = true
     checkingDay = editing ? today() : ''
     draw()

@@ -105,7 +105,8 @@ function client(request, result, wait) {
 export async function scanCrossref({ request, topic, day, days, queries = topic.queries, startPage = 1,
   onPage, progress = () => {}, wait = sleep }) {
   const start = Date.now()
-  const result = { day, days, requests: 0, pages: 0, count: 0, failures: [], truncated: [], approximate: true }
+  const result = { day, days, requests: 0, pages: 0, received: 0, noAbstract: 0, count: 0,
+    failures: [], truncated: [], approximate: true }
   const fetchPage = client(request, result, wait)
   const filter = 'from-created-date:' + shift(day, 1 - days) + ',until-created-date:' + day
   const limit = Math.min(10, Math.max(1, Math.floor(topic.pageLimit) || 3))
@@ -130,11 +131,14 @@ export async function scanCrossref({ request, topic, day, days, queries = topic.
         break
       }
       result.pages++
+      result.received += data.items.length
       const list = []
       for (const item of data.items) {
         if (item?.type && !types.has(item.type)) continue
         const paper = normalize(item)
-        if (paper && match(globalThis.RadarRank.clean(paper.title) + '  ' +
+        if (!paper) continue
+        if (!paper.abstract) result.noAbstract++
+        if (match(globalThis.RadarRank.clean(paper.title) + '  ' +
           globalThis.RadarRank.clean(paper.abstract))?.length)
           list.push(paper)
       }

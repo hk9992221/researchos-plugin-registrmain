@@ -121,8 +121,19 @@ export function eligible(pool, day) {
     bucket.push({ ...paper, queries: hit.queries })
   }
   const rank = papers => globalThis.RadarRank.rank(pool.topic, papers)
-  const ranked = rank(fresh)
-  return ranked.length ? ranked : rank(older)
+  const recent = rank(fresh)
+  const strict = recent.length ? recent : rank(older)
+  if (strict.length >= 3) return strict
+  const seen = new Set(strict.map(item => item.paper.id))
+  const candidates = recent.length ? fresh : [...fresh, ...older]
+  const extra = globalThis.RadarRank.related(pool.topic, candidates.filter(p => !seen.has(p.id)))
+  const titles = new Set(strict.map(item => globalThis.RadarRank.clean(item.paper.title)))
+  return [...strict, ...extra.filter(item => {
+    const title = globalThis.RadarRank.clean(item.paper.title)
+    if (titles.has(title)) return false
+    titles.add(title)
+    return true
+  })]
 }
 
 export async function runScan(pool, { request, auth, now = new Date().toISOString(),
@@ -158,35 +169,58 @@ export async function runScan(pool, { request, auth, now = new Date().toISOStrin
     return
   }
   const ranked = eligible(pool, day)
-  let selection = { items: ranked.slice(0, 3), used: false }
-  function record() {
-    const items = selection.items.map(({ paper, reason, use, evidence }) => {
-      const row = pool.rows.find(r => r.paper.id === paper.id)
-      row.hit.recommended = day
-      return { id: paper.id, reason, use, evidence, kind: classify(row, topic, day) }
-    })
-    pool.digest = {
-      day, items, name: topic.name, question: topic.question, queries: topic.queries,
-      ai: selection.used, fallback: topic.ai && ranked.length > 0 && !selection.used,
-      ruleIds: ranked.slice(0, 3).map(r => r.paper.id)
-    }
-    pool.history = pool.history.filter(d => d.day !== day && d.day >= shift(day, -6))
-    const entry = { day, ids: items.map(item => item.id) }
-    if (selection.used) entry.ruleIds = pool.digest.ruleIds
-    pool.history.push(entry)
-  }
-  // Closing the frame during inference must leave a usable, dated rule list on disk.
-  record()
+  // Persist rule picks before any optional model call.
+  const defaults = ranked.slice(0, 3)
+  record(pool, day, defaults, defaults, false, topic.ai && ranked.length > 0)
   await save(pool)
   if (topic.ai && ranked.length) {
     progress?.(0)
-    selection = await globalThis.RadarRank.rerank(request, topic, ranked)
+    const selection = await globalThis.RadarRank.rerank(request, topic, ranked)
     if (selection.used) {
+      let items = selection.items
+      if (defaults.some(item => item.related)) {
+        // Keep the complete matches first even when only partial matches have abstracts.
+        const extra = [...items, ...ranked].filter(item => item.related)
+        const unique = new Map()
+        for (const item of extra) if (!unique.has(item.paper.id)) unique.set(item.paper.id, item)
+        items = [...defaults.filter(item => !item.related), ...unique.values()].slice(0, 3)
+      }
       for (const row of pool.rows) if (row.hit.recommended === day) row.hit.recommended = ''
-      record()
+      record(pool, day, items, defaults, true, false)
       await save(pool)
     }
   }
+}
+
+function record(pool, day, selection, defaults, ai, fallback) {
+  const { topic } = pool
+  const items = selection.map(({ paper, reason, use, evidence, related }) => {
+    const row = pool.rows.find(r => r.paper.id === paper.id)
+    row.hit.recommended = day
+    return { id: paper.id, reason, use, evidence, kind: classify(row, topic, day),
+      ...(related ? { related: true } : {}) }
+  })
+  pool.digest = {
+    day, items, name: topic.name, question: topic.question, queries: topic.queries,
+    ai, fallback: !!fallback && !ai, ruleIds: defaults.map(item => item.paper.id)
+  }
+  pool.history = pool.history.filter(h => h.day !== day && h.day >= shift(day, -6))
+  const entry = { day, ids: items.map(item => item.id) }
+  if (ai) entry.ruleIds = pool.digest.ruleIds
+  pool.history.push(entry)
+}
+
+// Upgrade an existing empty daily list locally. Never replace a decision or call a provider.
+export function refillEmpty(pool, day) {
+  const { digest, topic } = pool
+  if (digest?.day !== day || digest.items.length || digest.settingsChanged ||
+      topic.name !== digest.name || topic.question !== digest.question ||
+      JSON.stringify(topic.queries) !== JSON.stringify(digest.queries) ||
+      pool.history.some(entry => entry.day === day && entry.ids.length)) return false
+  const items = eligible(pool, day).slice(0, 3)
+  if (!items.length) return false
+  record(pool, day, items, items, false, false)
+  return true
 }
 
 // The frame accepts only 256 KiB per request. Commit changed blocks first and

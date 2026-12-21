@@ -63,7 +63,7 @@ export async function collect({ request, auth, topic, jobs, day, days, wait, pro
   const capped = more ? previous.capped.filter(c => !pageable.has(c.channel)) :
     onlyErrors && previous ? [...(previous.capped ||
     previous.truncated.map(query => ({ channel: 'title', query })))] : []
-  const result = { day, days, depth, requests: 0, pages: 0, count: 0,
+  const result = { day, days, depth, more: !!more, requests: 0, pages: 0, count: 0,
     failures: more ? [...previous.failures] : [],
     truncated: capped.map(c => c.query), capped, reports: [], missingSeeds: [...(previous?.missingSeeds || [])] }
   const remaining = [...jobs]
@@ -102,6 +102,7 @@ export async function collect({ request, auth, topic, jobs, day, days, wait, pro
     result.capped.push(...report.truncated.map(query => ({ channel, query })))
     if (report.missingSeeds) result.missingSeeds = report.missingSeeds
     result.reports.push({ channel, requests: report.requests, pages: report.pages,
+      ...(channel === 'crossref' ? { received: report.received, noAbstract: report.noAbstract } : {}),
       count: result.count - startCount, failures: report.failures.length,
       capped: report.truncated.length, approximate: !!report.approximate })
     remaining.shift()
