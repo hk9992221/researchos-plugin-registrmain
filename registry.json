@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T16:34:55.000Z",
+  "updatedAt": "2026-12-21T01:57:37.000Z",
   "plugins": [
     {
       "id": "org.researchos.asset-repo",
@@ -112,10 +112,10 @@
         "论文追踪"
       ],
       "repo": "hk9992221/researchos-plugin-registrmain",
-      "latestVersion": "1.2.0",
+      "latestVersion": "1.2.1",
       "minApiVersion": 1,
-      "downloadUrl": "https://github.com/hk9992221/researchos-plugin-registrmain/releases/download/v1.2.0/org.researchos.research-radar-1.2.0.zip",
-      "sha256": "147159d22e7f4bb7e136e8eb1ad7a69c803562f618564d7ba4d5bcedd8331000",
+      "downloadUrl": "https://github.com/hk9992221/researchos-plugin-registrmain/releases/download/v1.2.1/org.researchos.research-radar-1.2.1.zip",
+      "sha256": "45b97322a17d979f50293df04f161efa8573bbae1feaca5d313c445d07917952",
       "permissions": [
         "network",
         "clipboard",
@@ -125,9 +125,9 @@
         "api.openalex.org",
         "api.crossref.org"
       ],
-      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/v1.2.0/plugins/research-radar/README.md",
+      "readmeUrl": "https://raw.githubusercontent.com/hk9992221/researchos-plugin-registrmain/v1.2.1/plugins/research-radar/README.md",
       "verified": false,
-      "updatedAt": "2026-12-20T16:34:55.000Z"
+      "updatedAt": "2026-12-21T01:57:37.000Z"
     }
   ]
 }
